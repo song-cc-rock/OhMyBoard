@@ -8,9 +8,9 @@ const shortDate = day => day.slice(5).replace('-', '/')
 export default function Insights({rows, today, spaces, pickDay, lang}) {
   const en = lang==='en'
   const states = [
-    ['active',en?'In progress':'进行中','#8dacf9'],
-    ['review',en?'To verify':'待验证','#efba56'],
-    ['done',en?'Done':'已完成','#6ecead']
+    ['active',en?'In progress':'进行中','var(--blue)'],
+    ['review',en?'To verify':'待验证','var(--orange)'],
+    ['done',en?'Done':'已完成','var(--green)']
   ]
   const unit = n => en ? (n===1?'task':'tasks') : '项工作'
   const weekdays = en ? ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'] : ['周日','周一','周二','周三','周四','周五','周六']
@@ -27,6 +27,7 @@ export default function Insights({rows, today, spaces, pickDay, lang}) {
   const status = states.map(([id,label,color])=>({
     id, label, color, count:recent.filter(r=>r.state===id).length
   }))
+  const [active,review,done] = status
 
   return <div className="insights">
     <section className="insightsOverview">
@@ -41,7 +42,8 @@ export default function Insights({rows, today, spaces, pickDay, lang}) {
           const n = counts[day] || 0
           return <button key={day} aria-current={day===today?'date':undefined}
             title={day+' · '+n+' '+unit(n)} onClick={()=>pickDay(day)}>
-            <span className="insightsColumn">{n}<i style={{height:share(n,peak)}}/></span>
+            <strong>{n}</strong>
+            <span className="insightsColumn"><i style={{height:share(n,peak)}}/></span>
             {day===today?(en?'Today':'今天'):weekdays[atDate(day).getDay()]}
             <small>{shortDate(day)}</small>
           </button>
@@ -53,18 +55,27 @@ export default function Insights({rows, today, spaces, pickDay, lang}) {
       {groups.map(g=><div key={g.id} className="insightsSpace">
         <span title={g.name}>{g.name}</span>
         <div className="insightsTrack"><i style={{width:share(g.count)}}/></div>
-        {g.count}{en?'':' 项'}
+        <strong>{g.count}{en?'':' 项'}</strong>
       </div>)}
       {!total && <small>{en?'Workspaces appear after tasks sync.':'同步到工作后，将在这里显示所属工作区。'}</small>}
     </section>
     <section>
       <h2><CircleCheck size={18}/>{en?'Current status':'当前进度'}</h2>
-      <div className="insightsTrack insightsSplit">
-        {status.map(s=><i key={s.id} style={{width:share(s.count),background:s.color}}/>)}
+      <div className="insightsProgress">
+        <div className="insightsRing" style={total ? {
+          '--active-end':share(active.count), '--review-end':share(active.count+review.count)
+        } : {background:'var(--soft)'}}>
+          <div>
+            <strong>{total ? Math.round(done.count/total*100)+'%' : '–'}</strong>
+            <small>{en?'Done':'已完成'}</small>
+          </div>
+        </div>
+        <div className="insightsLegend">
+          {status.map(s=><div key={s.id} className="insightsState">
+            <i style={{background:s.color}}/>{s.label}<strong>{s.count}{en?'':' 项'}</strong>
+          </div>)}
+        </div>
       </div>
-      {status.map(s=><div key={s.id} className="insightsState">
-        <i style={{background:s.color}}/>{s.label}<span>{s.count}{en?'':' 项'}</span>
-      </div>)}
     </section>
   </div>
 }

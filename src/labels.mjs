@@ -1,4 +1,7 @@
 const english = {
+  工作简报:'Reports', 外观:'Appearance', 浅色:'Light', 深色:'Dark', 无主题色:'Neutral',
+  按状态筛选:'Filter by status', 全部任务:'All tasks', 修改状态:'Change status', 该状态下暂无任务:'No tasks with this status',
+  工作内容:'Task', 标签:'Tags', 状态:'Status', 更新时间:'Updated', 按最新排序:'Newest first', 按最早排序:'Oldest first',
   主菜单:'Main menu', 任务:'Tasks', 日历:'Calendar', 统计:'Insights', 同步说明:'Sync guide',
   最小化:'Minimize', 最大化或还原:'Maximize or restore', 关闭:'Close', 收起侧栏:'Collapse sidebar', 展开侧栏:'Expand sidebar',
   今天:'Today', 本周:'This week', 全部记录:'All tasks', 我的收藏:'Favorites', 已隐藏:'Hidden',

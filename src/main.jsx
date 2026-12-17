@@ -4,11 +4,13 @@ import {
   Archive, ArchiveRestore, ArrowUpRight, CalendarDays, CalendarRange, Check, CheckCheck,
   ChevronLeft, ChevronRight, CircleCheck, CircleDashed, CircleHelp, CirclePause, Columns3, Clock3, GitPullRequest, FilePenLine,
   ListTree, Plus, Trash2, History, Layers as All, List, MessageSquare, Minus, PanelLeftClose, PanelLeftOpen, Pencil,
-  RefreshCw, Search, Square, Star, X, ChartColumn, Palette, ListChecks, CalendarClock, Languages, Type
+  RefreshCw, Search, Square, Star, X, ChartColumn, Palette, ListChecks, CalendarClock, Languages, Type,
+  FileText, ArrowDown, ArrowUp, Sun, Moon, Ban, Shapes, BriefcaseBusiness, GraduationCap, Rocket, Inbox
 } from 'lucide-react'
 import { activity, assign, defaults, elapsed, summary, atDate, clock, dayKey, monday, offset, prepare, snapshot } from './data.mjs'
 import { localLabel } from './labels.mjs'
 import './style.css'
+import Brief from './Brief.jsx'
 import Insights from './Insights.jsx'
 import mark from './mark.svg'
 
@@ -17,8 +19,9 @@ const states = {
   review:{ name:'待验证', icon:CirclePause },
   done:{ name:'已完成', icon:CircleCheck }
 }
-const palette = ['#caabfe','#73c8b4','#7eb4f7','#ed9e7a','#e38aa9','#abc77d','#e6bf67']
-const themes = {雾蓝:'#88baff',紫藤:'#b6a2ff',蔷薇:'#f697bc',珊瑚:'#ff9878',暖金:'#f8c459',薄荷:'#70d8b2'}
+const palette = ['#9364ed','#12b495','#3986ef','#ed8952','#e8749f','#80ac40','#c39415']
+const workspaceIcons = {work:BriefcaseBusiness,learn:GraduationCap,side:Rocket,inbox:Inbox}
+const themes = {无主题色:'#53565d',雾蓝:'#2369f6',紫藤:'#8152dc',蔷薇:'#d04485',珊瑚:'#df573e',暖金:'#b87509',薄荷:'#008c70'}
 const fonts = {
   系统默认:'inherit',
   微软雅黑:'"Microsoft YaHei", sans-serif',
@@ -50,9 +53,9 @@ function WindowControls() {
   </div>
 }
 
-const pages = {tasks:['任务',ListChecks], calendar:['日历',CalendarClock], insights:['统计',ChartColumn], design:['设计',Palette]}
+const pages = {tasks:['任务',ListChecks], calendar:['日历',CalendarClock], insights:['统计',ChartColumn], brief:['工作简报',FileText], design:['设计',Palette]}
 
-function Calendar({today,rows,pickDay}) {
+function Calendar({today,rows,colors,pickDay}) {
   const {en,t,count} = useContext(Language)
   const weekdays = en ? ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'] : [...'一二三四五六日'].map(d=>'星期'+d)
   const [month,setMonth] = useState(today.slice(0,7)+'-01')
@@ -82,39 +85,48 @@ function Calendar({today,rows,pickDay}) {
       return <button key={day} disabled={day>today} aria-label={day} aria-current={day===today?'date':undefined}
         className={day<month||day>=next?'adjacent':''} onClick={()=>pickDay(day)}>
         <span><strong>{Number(day.slice(8))}</strong>{tasks.length>0 && <small>{count(tasks.length)}</small>}</span>
-        {tasks.slice(0,2).map(row=><span className="miniTask" key={row.id} title={row.title}>{row.title}</span>)}
+        {tasks.slice(0,2).map(row=><span className="miniTask" style={{'--tint':colors[row.spaceId]}} key={row.id} title={row.title}>{row.title}</span>)}
       </button>
     })}</div>
   </section>
 }
 
-function Design({theme,setTheme,font,setFont,setLang}) {
+function Design({theme,setTheme,mode,setMode,font,setFont,setLang}) {
   const {lang,t} = useContext(Language)
   return <section className="design">
-    <div className="preferences">
-      <div role="group" aria-label={t('界面语言')}>
-        <Languages size={18}/>{t('界面语言')}
-        <div className="switch">
-          {Object.entries({'zh-CN':'简体中文',en:'English'}).map(([id,name])=>
-            <button key={id} lang={id} aria-pressed={lang===id} className={lang===id?'selected':''} onClick={()=>setLang(id)}>{name}</button>)}
-        </div>
+    <div className="settings">
+      <h2>{t('外观')}</h2>
+      <div className="modes">
+        {[[Sun,'light','浅色'],[Moon,'dark','深色']].map(([Icon,id,label])=>
+          <button key={id} className={'mode '+id} aria-pressed={mode===id} onClick={()=>setMode(id)}>
+            <div className="preview" aria-hidden="true">
+              <div className="sampleSide"><i/><div>{Array.from({length:32},(_,i)=><b key={i} style={{opacity:[.25,.5,.1,.4,1,.1,.7][i%7]}}/>)}</div><i/><i/></div>
+              <div className="sampleBody"><i/>{[1,2,3].map(i=><div key={i}><i/><i/><i/></div>)}</div>
+            </div>
+            <span><Icon size={17}/>{t(label)}<span className="spacer"/>{mode===id && <CircleCheck size={18}/>}</span>
+          </button>)}
       </div>
-      <label><Type size={18}/>{t('界面字体')}
-        <select aria-label={t('界面字体')} value={font} onChange={e=>setFont(e.target.value)}>
-          {Object.keys(fonts).map(name=><option key={name} value={name} style={{fontFamily:fonts[name]}}>{t(name)}</option>)}
-        </select>
-      </label>
-    </div>
-    <h2>{t('主题色')}</h2>
-    <div className="themes" role="group" aria-label={t('主题色')}>
-      {Object.entries(themes).map(([name,color])=><button key={name} aria-label={t(name)} aria-pressed={theme===name} style={{'--swatch':color}}
-        onClick={()=>setTheme(name)}>
-        <div className="preview" aria-hidden="true">
-          <div className="sampleSide"><i/><div>{Array.from({length:32},(_,i)=><b key={i} style={{opacity:[.25,.5,.1,.4,1,.1,.7][i%7]}}/>)}</div><i/><i/></div>
-          <div className="sampleBody"><i/>{[1,2,3].map(i=><div key={i}><i/><i/><i/></div>)}</div>
+      <h2>{t('主题色')}</h2>
+      <div className="themes" role="group" aria-label={t('主题色')}>
+        {Object.entries(themes).map(([name,color])=><button key={name} aria-label={t(name)} aria-pressed={theme===name}
+          style={{'--swatch':color}} onClick={()=>setTheme(name)}>
+          <i>{name==='无主题色'?<Ban size={22}/>:theme===name && <Check size={18}/>}</i>{t(name)}
+        </button>)}
+      </div>
+      <div className="preferences">
+        <div role="group" aria-label={t('界面语言')}>
+          <Languages size={18}/>{t('界面语言')}
+          <div className="switch">
+            {Object.entries({'zh-CN':'简体中文',en:'English'}).map(([id,name])=>
+              <button key={id} lang={id} aria-pressed={lang===id} className={lang===id?'selected':''} onClick={()=>setLang(id)}>{name}</button>)}
+          </div>
         </div>
-        <span><i/>{t(name)}<span className="spacer"/>{theme===name && <CircleCheck size={18}/>}</span>
-      </button>)}
+        <label><Type size={18}/>{t('界面字体')}
+          <select aria-label={t('界面字体')} value={font} onChange={e=>setFont(e.target.value)}>
+            {Object.keys(fonts).map(name=><option key={name} value={name} style={{fontFamily:fonts[name]}}>{t(name)}</option>)}
+          </select>
+        </label>
+      </div>
     </div>
   </section>
 }
@@ -146,7 +158,24 @@ function Topics({row, full=false}) {
   </div>
 }
 
-function Card({row, label, color, showDate, list, open, star, toggle}) {
+function Progress({rows,status,select}) {
+  const {t} = useContext(Language)
+  const total = rows.length
+  const counts = {active:0,review:0,done:0}
+  for (const row of rows) counts[row.state]++
+  const percent = n=> (total ? 100*n/total : 0)+'%'
+  const segments = total ? 'conic-gradient(var(--blue) '+percent(counts.active)+',var(--orange) 0 '+percent(total-counts.done)+',var(--green) 0)' : 'var(--line)'
+  return <div className="progress" role="group" aria-label={t('按状态筛选')}>
+    {Object.entries({'':{name:'全部任务',icon:Shapes},...states}).map(([id,{icon:Icon,name}])=>
+      <button key={id} className={id} aria-pressed={status===id} onClick={()=>select(status===id?'':id)}>
+        <span>{t(name)}</span>
+        <strong>{id?counts[id]:total}</strong>
+        <i aria-hidden="true" style={id?{'--part':percent(counts[id])}:{background:segments}}><Icon size={17}/></i>
+      </button>)}
+  </div>
+}
+
+function Card({row, label, color, showDate, list, open, star, toggle, change}) {
   const {lang,t,count} = useContext(Language)
   const done = row.state==='done'
   const mark = t(done?'取消完成':'标记完成')
@@ -161,12 +190,15 @@ function Card({row, label, color, showDate, list, open, star, toggle}) {
     <div className="copy"><p>{summary(row,lang)}</p></div>
     <div className="meta">
       <span className="spaceTag"><i style={{background:color}}/>{label}</span>
-      <span title={t('Codex 轮次累计时长，包含等待')}><Clock3 size={13}/>Codex {elapsed(row.seconds,lang)}</span>
+      <span title={t('Codex 轮次累计时长，包含等待')}><Clock3 size={13}/>{!list && 'Codex '}{elapsed(row.seconds,lang)}</span>
       <span title={t('所选日期内的对话轮次')}><MessageSquare size={13}/>{count(row.events.length,'轮','turn')}</span>
     </div>
+    {list && <select className="statusPicker" aria-label={t('修改状态')+' · '+row.title} value={row.state}
+      onClick={e=>e.stopPropagation()} onChange={e=>change(e.target.value)}>
+      {Object.entries(states).map(([id,s])=><option className={id} key={id} value={id}>{t(s.name)}</option>)}
+    </select>}
     <div className="evidence">
-      {list && <State state={row.state}/>}
-      <time>{showDate && row.day.slice(5).replace('-','/')+' '}{row.time} {t(row.last.state==='active'?'开始':'更新')}</time>
+      <time>{showDate && row.day.slice(5).replace('-','/')+' '}{row.time}{!list && ' '+t(row.last.state==='active'?'开始':'更新')}</time>
       {row.pr?<span><GitPullRequest size={13}/>PR #{row.pr}</span>
         :row.changes>0?<span><FilePenLine size={13}/>{count(row.changes,'次变更','change')}</span>:null}
     </div>
@@ -277,6 +309,7 @@ function Help({stats,close}) {
 }
 
 function App() {
+  const [mode,setMode] = usePreference('mode','light')
   const [theme,setTheme] = usePreference('theme','雾蓝')
   const [lang,setLang] = usePreference('lang','zh-CN')
   const [font,setFont] = usePreference('font','系统默认')
@@ -289,6 +322,8 @@ function App() {
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
   const [scope,setScope] = useState('today')
+  const [status,setStatus] = useState('')
+  const [ascending,setAscending] = useState(false)
   const [kind,setKind] = useState('')
   const [space,setSpace] = useState('')
   const [names,setNames] = useState(()=>JSON.parse(localStorage.getItem('spaces')) || defaults)
@@ -302,6 +337,7 @@ function App() {
   const [page,setPage] = useState('tasks')
   const [list,setList] = useState(()=>localStorage.getItem('view')!=='board')
   function changeView(value) {
+    setStatus('')
     setList(value)
     localStorage.setItem('view',value?'list':'board')
   }
@@ -332,7 +368,7 @@ function App() {
     sync()
     const timer = setInterval(sync,syncEvery)
     function keys(e) {
-      if (e.key==='Escape') {setPanel('');setQuery('')}
+      if (e.key==='Escape' && !document.querySelector('select:open')) {setPanel('');setQuery('')}
       if (e.ctrlKey && e.key==='f') {e.preventDefault(); search.current?.focus()}
     }
     window.addEventListener('keydown',keys)
@@ -350,6 +386,7 @@ function App() {
     pick(day===today?'today':day,'')
   }
   function pick(scope, filter=space) {
+    setStatus('')
     setScope(scope);setSpace(filter);setQuery('');setPanel('')
     if (window.innerWidth<1100) setSidebar(false)
   }
@@ -378,10 +415,13 @@ function App() {
     ...row, spaceId:assign(row,spaces,edits)
   })),[cards,from,to,edits,spaces])
   const filtered = rows.filter(r=>r.hidden===(scope==='hidden') && (scope!=='star'||r.starred))
-  const shown = filtered.filter(r=>(!space || r.spaceId===space) && (!kind || kind===r.kind) &&
+  const matching = filtered.filter(r=>(!space || r.spaceId===space) && (!kind || kind===r.kind) &&
     (!query.trim() || [r.title,spaces[r.spaceId],r.kind,t(r.kind),...r.topics,...r.topics.map(t),r.pr?'PR #'+r.pr:'',...r.events.map(e=>e.note)].join(' ').toLowerCase().includes(query.trim().toLowerCase())))
+  const shown = matching.filter(r=>!status || r.state===status)
+  if (ascending && list) shown.reverse()
   const detail = rows.find(r=>r.id===panel)
   const card = row=><Card key={row.id} row={row} label={spaces[row.spaceId]} color={colors[row.spaceId]||'#959595'} list={list} showDate={!single}
+    change={state=>update(row.id,{state:state===row.last.state?'':state,revision:row.last.id+row.last.state})}
     toggle={()=>update(row.id,{state:row.state==='done'?(row.last.state==='done'?'review':''):'done',revision:row.last.id+row.last.state})}
     open={()=>setPanel(row.id)} star={()=>update(row.id,{starred:!row.starred})}/>
   const loading = !stamp && !error
@@ -389,13 +429,13 @@ function App() {
 
   const tasks = page==='tasks'
   return <Language.Provider value={{lang,en,t,count}}>
-  <div className={'app '+(tasks&&sidebar?'expand':'')} style={{'--accent':themes[theme],fontFamily:fonts[font]}}>
+  <div data-mode={mode} data-neutral={theme==='无主题色'} className={'app '+(tasks&&sidebar?'expand':'')} style={{'--base':themes[theme],fontFamily:fonts[font]}}>
     <nav className="rail" aria-label={t('主菜单')}>
       <div className="logo"><img src={mark} alt="OhMyBoard"/></div>
       {Object.entries(pages).map(([id,[name,Icon]])=>
-        <button key={id} className={'nav-'+id} title={t(name)} aria-label={t(name)} aria-current={page===id?'page':undefined}
+        <button key={id} className={'nav-'+id} aria-label={t(name)} aria-current={page===id?'page':undefined}
           onClick={()=>{setPage(id);setPanel('')}}><Icon size={21}/></button>)}
-      <button title={t('同步说明')} aria-label={t('同步说明')} onClick={()=>setPanel('help')}><CircleHelp size={20}/></button>
+      <button aria-label={t('同步说明')} onClick={()=>setPanel('help')}><CircleHelp size={20}/></button>
     </nav>
     {tasks && sidebar && <aside>
       <div className="brand"><strong>OhMyBoard</strong></div>
@@ -413,12 +453,13 @@ function App() {
       <div className="asideTitle">{t('任务分类')}</div>
       <div className="kinds">{['开发','修复','排查','设计','其他'].map(k=>
         <button key={k} className="kind" data-kind={k} aria-label={(en?'Filter by ':'筛选')+t(k)} aria-pressed={kind===k}
-          onClick={()=>{setKind(kind===k?'':k);if(window.innerWidth<1100)setSidebar(false)}}>{t(k)}</button>)}</div>
+          onClick={()=>{setStatus('');setKind(kind===k?'':k);if(window.innerWidth<1100)setSidebar(false)}}>{t(k)}</button>)}</div>
       <div className="asideTitle">{en?'Workspaces':'工作区'} <span>{Object.keys(spaces).length}</span>
         <IconButton icon={Plus} size={16} label={t('管理工作区')} onClick={()=>setPanel('spaces')}/></div>
-      <div className="spaces">{Object.entries(spaces).map(([id,n])=>
-        <button key={id} className={space===id?'chosen':''} onClick={()=>pick(scope,space===id?'':id)}>
-          <ListTree style={{color:colors[id]}}/><span>{n}</span><em>{filtered.filter(r=>r.spaceId===id).length}</em></button>)}</div>
+      <div className="spaces">{Object.entries(spaces).map(([id,n])=>{
+        const Icon = workspaceIcons[id] || ListTree
+        return <button key={id} className={space===id?'chosen':''} onClick={()=>pick(scope,space===id?'':id)}>
+          <Icon style={{color:colors[id]}}/><span>{n}</span><em>{filtered.filter(r=>r.spaceId===id).length}</em></button>})}</div>
       </div>
       <div className="asideFoot">
         <button className={'sync '+(error?'bad':'')} onClick={()=>setPanel('help')} title={t('查看同步说明')}>
@@ -431,12 +472,12 @@ function App() {
       <div className="toolbar">
         {tasks && <IconButton label={t(sidebar?'收起侧栏':'展开侧栏')} icon={sidebar?PanelLeftClose:PanelLeftOpen} onClick={()=>setSidebar(!sidebar)}/>}
         {!tasks ? <><h1>{t(pages[page][0])}</h1><span className="spacer"/></> : <>
-        <h1>{t(title)}</h1><span className="total">{count(shown.length)}</span>
+        <h1>{t(title)}</h1>
         {kind && <button className="filterChip" title={t('取消分类筛选')} onClick={()=>setKind('')}>{t(kind)}<X size={13}/></button>}
         {space && <button className="filterChip" title={t('取消工作区筛选')} onClick={()=>setSpace('')}><span>{spaces[space]}</span><X size={13}/></button>}
         {single && <div className="dates">
           <IconButton icon={ChevronLeft} label={t('前一天')} size={16} onClick={()=>moveDay(-1)}/>
-          <span>{custom?t('返回今天'):labelDate(day,en)}<button aria-label={t('回到今天')} onClick={()=>pick('today','')}/></span>
+          <span>{custom?t('返回今天'):labelDate(day,en)}<button aria-label={t(custom?'回到今天':'日历')} title={t(custom?'回到今天':'日历')} onClick={()=>custom?pick('today',''):setPage('calendar')}/></span>
           <button title={t('后一天')} className="icon" disabled={day>=today} onClick={()=>moveDay(1)}><ChevronRight size={16}/></button>
         </div>}
         <span className="spacer"/>
@@ -451,13 +492,24 @@ function App() {
         <WindowControls/>
       </div>
       {error && <div className="warning">{t(error)} {stamp && t('当前显示上次同步的数据。')}<button onClick={()=>sync(true)}>{t('重试')}</button></div>}
-      {page==='design'?<Design theme={theme} setTheme={setTheme} font={font} setFont={setFont} setLang={setLang}/>
-      :page==='calendar'?<Calendar rows={visible} today={today} pickDay={pickDay}/>
+      {tasks && list && !loading && <Progress rows={matching} status={status} select={setStatus}/>}
+      {page==='design'?<Design mode={mode} setMode={setMode} theme={theme} setTheme={setTheme} font={font} setFont={setFont} setLang={setLang}/>
+      :page==='calendar'?<Calendar rows={visible} colors={colors} today={today} pickDay={pickDay}/>
       :page==='insights'?<Insights lang={lang} rows={visible} today={today} spaces={spaces} pickDay={pickDay}/>
       :loading?<div className="placeholder"><RefreshCw className="rotating" size={24} />{t('正在读取本机 Codex 会话…')}</div>
-      :!shown.length?<div className="placeholder"><History size={30}/>{t(query?'没有找到匹配的工作':scope==='star'?'点击卡片上的星标收藏工作':scope==='hidden'?'没有隐藏的记录':'这段时间没有工作记录')}
-        {(scope!=='all'||space||kind||query) && <button onClick={()=>{setKind('');pick('all','')}}>{t('查看全部记录')}</button>}</div>
-      :list?<div className="list" key={scope+space}>{shown.map(card)}</div>
+      :page==='brief'?<Brief cards={cards} edits={edits} spaces={spaces} today={today} lang={lang} initialDay={day} initialSpace={space} initialWeek={scope==='week'}/>
+      :!shown.length?<div className="placeholder"><History size={30}/>{t(status?'该状态下暂无任务':query?'没有找到匹配的工作':scope==='star'?'点击卡片上的星标收藏工作':scope==='hidden'?'没有隐藏的记录':'这段时间没有工作记录')}
+        {status?<button onClick={()=>setStatus('')}>{t('全部任务')}</button>:(scope!=='all'||space||kind||query) && <button onClick={()=>{setKind('');pick('all','')}}>{t('查看全部记录')}</button>}</div>
+      :list?<div className="list" key={scope+space+kind+status}>
+        <div className="headings">
+          <span>{t('工作内容')} <small>{shown.length}</small></span>
+          <span>{t('标签')}</span><span>{t('工作区')}</span><span>{t('状态')}</span>
+          <button onClick={()=>setAscending(!ascending)} title={t(ascending?'按最新排序':'按最早排序')}>
+            {t('更新时间')}{ascending?<ArrowUp size={13}/>:<ArrowDown size={13}/>}
+          </button>
+        </div>
+        {shown.map(card)}
+      </div>
       :<div className="board" key={scope+space}>{Object.keys(states).map(s=>{
         const group=shown.filter(r=>r.state===s)
         return <section key={s} className={'lane '+s}>

@@ -1,0 +1,26 @@
+.brief{flex:1;min-height:0;overflow:auto;color:var(--text);padding:2px 6px 18px}
+.brief>*{max-width:880px;margin-inline:auto}
+.briefBar,.briefMode,.briefDates,.briefPaper h3{display:flex;align-items:center}
+.briefBar{gap:12px;flex-wrap:wrap;font-size:13px;margin-bottom:16px}
+.briefBar button,.briefBar select{height:34px;padding-inline:12px;border-radius:7px;cursor:pointer}
+.briefMode,.briefDates,.briefBar select{border-radius:8px;background:var(--surface);border:1px solid var(--line)}
+.briefMode,.briefDates{padding:3px;gap:2px}
+.briefMode button,.briefDates button{height:26px;border-radius:5px;color:var(--muted)}
+.briefDates button{padding-inline:7px}
+.briefBar button:hover{color:var(--text);background:var(--soft)}
+.briefMode button[aria-pressed=true],.briefCopy{font-weight:600;color:var(--accent);background:var(--glow)}
+.briefBar select{max-width:170px;margin-left:auto;color:inherit;font:inherit}
+.briefCopy{min-width:106px}
+.briefCopy:hover{outline:1px solid var(--line)}
+.brief [role=alert]{font-size:13px;margin-bottom:12px}
+.briefPaper{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;padding:clamp(24px,4vw,52px);user-select:text;overflow-wrap:anywhere}
+.briefPaper h2{font-size:23px;line-height:1.4;margin:0 0 9px}
+.briefPaper p{font-size:13px;line-height:1.75;color:var(--muted)}
+.briefPaper section{margin-top:24px;padding-top:22px;border-top:1px solid var(--line)}
+.briefPaper h3{gap:9px;font-size:16px;margin:0;color:var(--text)}
+.briefPaper i{height:8px;width:8px;border-radius:50%}
+.briefPaper small{font-size:13px;font-weight:500;color:var(--muted)}
+.briefPaper ul{margin:0;padding-left:17px;list-style:none}
+.briefPaper li{margin-top:16px}
+.briefPaper strong{display:block;font-size:14px;line-height:1.6;font-weight:600;margin-bottom:3px}
+.briefEmpty{text-align:center;padding-block:60px}
