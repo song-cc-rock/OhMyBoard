@@ -1,0 +1,35 @@
+.insights{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-content:start}
+.insights section{min-width:0;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2vw,28px);background:linear-gradient(155deg,#ffffff05,transparent),#202127;box-shadow:inset 0 1px #ffffff06}
+.insights section.insightsOverview{grid-column:1/-1;background:linear-gradient(160deg,var(--glow),transparent 58%),#202127}
+.insights h2,.insightsTotal,.insightsState{display:flex;align-items:center;gap:10px}
+.insights h2{margin:0 0 20px;font-size:16px;font-weight:600}
+.insights h2 svg,.insightsTotal strong{color:var(--accent)}
+.insights small{color:#a6a7b4;font-size:12px;font-weight:400}
+.insights h2 small,.insightsState span{margin-left:auto}
+.insightsTotal{align-items:baseline;flex-wrap:wrap;color:#c5c5cf}
+.insightsTotal strong{font-size:35px;font-weight:600;line-height:1}
+.insightsTotal small{margin-left:5px}
+.insightsChart{display:grid;grid-template-columns:repeat(7,1fr);margin-top:16px;gap:5px}
+.insightsChart button{flex-direction:column;border-radius:13px;gap:4px;color:#b9bac4;font-size:13px;padding:8px 0}
+.insightsChart button:hover{background:#ffffff08}
+.insightsColumn{width:100%;height:clamp(134px,24vh,285px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-top:27px;gap:8px;margin-bottom:7px;color:#e2e3eb;font-size:15px;font-weight:600;border-bottom:1px solid var(--line)}
+.insightsColumn i{flex:none;width:min(51%,65px);border-radius:8px 8px 0 0;background:linear-gradient(var(--accent),color-mix(in srgb,var(--accent) 52%,transparent));opacity:.66}
+.insightsChart button:is(:hover,[aria-current]) .insightsColumn i{opacity:1}
+.insightsChart button[aria-current],.insightsChart button[aria-current] small{color:var(--accent)}
+.insightsSpace,.insightsState{min-height:36px;color:#d6d6de;font-size:13px}
+.insightsSpace{display:grid;grid-template-columns:max(82px,24%) 1fr auto;align-items:center;gap:14px}
+.insightsSpace span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.insightsTrack{display:flex;height:7px;border-radius:8px;background:#ffffff0e;overflow:hidden}
+.insightsTrack i{background:var(--accent);border-radius:inherit}
+.insightsSplit{height:11px;margin:25px 0 12px}
+.insightsSplit i{border-radius:0}
+.insightsState i{width:8px;height:8px;border-radius:50%}
+@media(max-height:760px){
+  .insights{gap:10px}
+  .insights section{padding:16px 20px}
+  .insights h2{margin-bottom:10px}
+  .insightsColumn{height:130px}
+  .insightsChart{margin-top:4px}
+  .insightsSpace,.insightsState{min-height:29px}
+  .insightsSplit{margin-top:16px}
+}

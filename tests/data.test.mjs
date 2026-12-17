@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { prepare, assign, defaults, activity, snapshot, monday, offset, elapsed, summary } from '../src/data.mjs'
+import { localLabel } from '../src/labels.mjs'
 
 const events = ['2026-12-16T22:30', '2026-12-16T23:45', '2026-12-17T00:05']
   .map((time, i) => ({id:String(i), state:i===2?'done':'review', at:new Date(time).valueOf()/1000}))
@@ -46,4 +47,26 @@ test('自建工作区按标题匹配，手动归类优先，移除工作区保�
   assert.equal(assign(row,spaces,{}),'a')
   assert.equal(assign(row,spaces,{a:{space:'side'}}),'side')
   assert.equal(assign(row,defaults,{a:{space:'a'}}),'work')
+})
+test('时长默认中文，英文按秒、分钟和小时显示', () => {
+  assert.equal(elapsed(3660),'1 时 1 分')
+  assert.deepEqual([0,59,60,3599,3600,3660].map(s=>elapsed(s,'en')),['1s','59s','1m','59m','1h','1h 1m'])
+})
+test('仅翻译内置标签和错误，保留工作区及未知文本', () => {
+  const en = text => localLabel(text,'en')
+  assert.deepEqual(['开发','修复','排查','设计','其他'].map(en),['Dev','Fix','Debug','Design','Other'])
+  assert.equal(en('AI 助手'),'AI assistant')
+  assert.match(en('Codex 数据库忙，请稍后重试。'),/busy/)
+  assert.match(en('同步进程未响应，请重试。'),/not responding/)
+  assert.equal(localLabel('审批流程','zh-CN'),'审批流程')
+  for (const text of ['工作','修复导出','2026-12-17','constructor']) assert.equal(en(text),text)
+})
+test('摘要翻译进行中提示及缺省原因，保留实际回复', () => {
+  const active = {last:{state:'active'}}
+  assert.match(summary(active),/正在处理/)
+  assert.match(summary(active,'en'),/is working/)
+  assert.match(summary({...active,changes:1},'en'),/editing files/)
+  const last = {state:'review',reason:'本轮已中断'}
+  assert.equal(summary({last,note:last.reason},'en'),'This turn was interrupted')
+  assert.equal(summary({last,note:'测试'},'en'),'测试')
 })

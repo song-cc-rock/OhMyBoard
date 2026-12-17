@@ -1,3 +1,5 @@
+import { localLabel } from './labels.mjs'
+
 export const pad = n => String(n).padStart(2, '0')
 export const dayKey = date => [date.getFullYear(), pad(date.getMonth() + 1), pad(date.getDate())].join('-')
 export const atDate = day => new Date(day + 'T12:00:00')
@@ -9,17 +11,22 @@ export function offset(day, days) {
 export const monday = day => offset(day, -((atDate(day).getDay() + 6) % 7))
 export const clock = date => pad(date.getHours()) + ':' + pad(date.getMinutes())
 
-export function elapsed(seconds) {
-  if (seconds < 60) return Math.max(1,seconds)+' 秒'
+export function elapsed(seconds, lang='zh-CN') {
+  const en = lang==='en'
+  if (seconds < 60) return Math.max(1,seconds)+(en?'s':' 秒')
   const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return minutes+' 分'
-  return Math.floor(minutes / 60)+' 时 '+minutes%60+' 分'
+  if (minutes < 60) return minutes+(en?'m':' 分')
+  const hours = Math.floor(minutes / 60)
+  if (en) return hours+'h'+(minutes%60 ? ' '+minutes%60+'m' : '')
+  return hours+' 时 '+minutes%60+' 分'
 }
 
-export function summary(row) {
+export function summary(row, lang='zh-CN') {
   if (row.last.state==='active') {
+    if (lang==='en') return row.changes ? 'Codex is editing files. Results will sync automatically.' : 'Codex is working. Results will sync automatically.'
     return row.changes ? 'Codex 正在修改文件，完成后自动同步结果。' : 'Codex 正在处理，完成后自动同步结果。'
   }
+  if (row.note===row.last.reason) return localLabel(row.note,lang)
   const sentences = row.note.replace(/^我已经/,'已').replace(/^我已/,'已').split(/(?<=[。！？])/)
   const first = sentences[0]
   return first.length>=15 || !sentences[1] || /^(提交号|提交及|仓库地址)/.test(sentences[1].trim()) ? first : first+sentences[1]
