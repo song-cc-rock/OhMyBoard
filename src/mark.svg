@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="case" x2=".28" y2="1">
+      <stop stop-color="#494852"/><stop offset=".5" stop-color="#24232c"/><stop offset="1" stop-color="#14141b"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".25" y2="1">
+      <stop stop-color="#97959c"/><stop offset=".5" stop-color="#4e4a4d"/><stop offset="1" stop-color="#25232b"/>
+    </linearGradient>
+    <linearGradient id="amber" x1=".2" y1="0" x2=".74" y2="1">
+      <stop stop-color="#fff0a3"/><stop offset=".35" stop-color="#ffca59"/><stop offset=".72" stop-color="#ffa22f"/><stop offset="1" stop-color="#e8731b"/>
+    </linearGradient>
+    <linearGradient id="paper" x1=".7" x2=".3" y2="1">
+      <stop stop-color="#fffdf3"/><stop offset=".64" stop-color="#fff0b5"/><stop offset="1" stop-color="#ffd569"/>
+    </linearGradient>
+    <path id="loop" d="M81 27A40 40 0 1 0 102 66"/>
+  </defs>
+  <rect x="2" y="2" width="124" height="124" rx="29" fill="url(#case)" stroke="url(#rim)" stroke-width="2"/>
+  <g fill="none" stroke-width="15" stroke-linecap="round">
+    <use href="#loop" stroke="#100e13" stroke-opacity=".55" transform="translate(0 5)"/>
+    <use href="#loop" stroke="url(#amber)"/>
+  </g>
+  <path fill="#100d15" opacity=".48" d="M38 66Q43 55 51 59L63 68L99 36Q108 29 112 39L71 84Q64 91 57 85Z"/>
+  <path fill="#f0a42e" d="M39 61Q45 52 53 57L72 70L62 82Q58 82 54 78Z"/>
+  <path fill="url(#paper)" d="M54 78Q59 81 64 72L96 36Q104 27 113 34L70 79Q62 88 54 78Z"/>
+</svg>

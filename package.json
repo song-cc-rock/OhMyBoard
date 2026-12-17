@@ -1,0 +1,47 @@
+{
+  "name": "ohmyboard",
+  "productName": "OhMyBoard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "自动记录本机 Codex 工作进展的 Windows 看板",
+  "author": "OhMyBoard",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "npm run build && electron .",
+    "build": "vite build --base ./",
+    "test": "python -m unittest discover -s tests && node --test tests/*.test.mjs",
+    "dist": "npm run build && python build/prepare.py && electron-builder --win dir --x64"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "lucide-react": "1.92.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "vite": "8.4.3"
+  },
+  "build": {
+    "appId": "local.ohmyboard.desktop",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**",
+      "electron/*.cjs",
+      "build/icon.ico"
+    ],
+    "extraResources": [
+      {
+        "from": "build/python",
+        "to": "python"
+      },
+      {
+        "from": "sync/reader.py",
+        "to": "sync/reader.py"
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico"
+    }
+  }
+}
